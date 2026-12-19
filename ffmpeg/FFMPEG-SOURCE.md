@@ -6,6 +6,7 @@
 - 内置 FFmpeg：gyan.dev FFmpeg **9.1 essentials**，GPL-3.0-or-later。
 - 实际发行程序：`Flawless-Screen-Capture-Al_16606.exe` v5.0.0（GitHub Release 规范化后的资产名；本地构建产物原名带空格），SHA-256 `3be4915daad8bdd6687c20b5450fbc3ca637120d45b941154d03a68544c30422`。
 - Release 对应源码附件：`releases/ffmpeg-9.1-source.tar.xz`（FFmpeg 9.1 源码 + `GYAN_BUILD_INFO/` + `licenses/`）。
+- 仓库内源码备份：`ffmpeg/source/ffmpeg-9.1-src-74e4393595.tar.gz`。
 
 ## 1. 内置二进制
 
@@ -27,13 +28,14 @@
 - 本项目已下载此包并核对 SHA-256；解出的 `bin/ffmpeg.exe` 为 110,590,976 字节、SHA-256 `ed8f66...bc07`，与项目内置的 `源码/ffmpeg.exe`、`releases/ffmpeg-9.1.exe` **逐字节相同**。
 - 原始 FFmpeg 校验：`ffmpeg/checksum.txt`；构建输出：`ffmpeg/version.txt`。
 
-## 2. 对应源码归档
+## 2. 对应源码的两份归档
 
 | 归档 | 文件名与 SHA-256 | 内容 |
 |---|---|---|
-| Release 主附件（含构建信息） | `releases/ffmpeg-9.1-source.tar.xz`，12,138,280 字节，SHA-256 `28ab9a680e68cecf46af5f1591ae782daf680b900bb044e6f5abad3f90f794c4` | 顶层 `ffmpeg-9.1/`：FFmpeg 9.1 官方源码树 + `GYAN_BUILD_INFO/`（7 个文件）+ `licenses/`（7 个文件）；共 11,039 个文件、93,796,214 字节 |
+| Release 主附件（含构建信息） | `releases/ffmpeg-9.1-source.tar.xz`，12,136,672 字节，SHA-256 `02530d38a717ba27ddaa848c1314e4f8055a3cfdb264781d7e76bf24da7b7d67` | 顶层 `ffmpeg-9.1/`：FFmpeg 9.1 官方源码树 + `GYAN_BUILD_INFO/`（7 个文件）+ `licenses/`（7 个文件）；共 11,039 个文件、93,796,460 字节 |
+| 仓库内跟踪备份（无构建信息） | `ffmpeg/source/ffmpeg-9.1-src-74e4393595.tar.gz`，18,049,085 字节，SHA-256 `0d780687e57a378003b8c32fadfc03ebfe4d42752dded2ee50115c1bb7242c80` | 顶层 `FFmpeg-74e4393595/`：同一官方源码树，**不含** `GYAN_BUILD_INFO/`、`licenses/` |
 
-构建信息 `GYAN_BUILD_INFO/` 与 `licenses/` 在 Release 的 `tar.xz` 内含有一份，同时在仓库 `ffmpeg/GYAN_BUILD_INFO/`、`ffmpeg/licenses/` 单独跟踪，便于审阅。
+两份归档的 FFmpeg 源码部分等价，仅顶层目录名不同；构建信息 `GYAN_BUILD_INFO/`、`licenses/` 在 Release 的 `tar.xz` 内含有一份，同时在仓库 `ffmpeg/GYAN_BUILD_INFO/`、`ffmpeg/licenses/` 单独跟踪，便于审阅。仓库内备份 `.tar.gz` 已实际提交到 Git，可在 GitHub main 取得。
 
 官方 FFmpeg 9.1 发布源码 tarball 基准：
 

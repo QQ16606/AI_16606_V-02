@@ -24,6 +24,7 @@
 │   ├── FFMPEG-SOURCE.md          # 实际构建、哈希、对应源码、静态库与许可
 │   ├── GYAN_BUILD_INFO/          # 实测 configure/version、库版本、参考脚本
 │   ├── licenses/                 # GPL/LGPL 全文、FFmpeg LICENSE / CREDITS、库清单
+│   ├── source/                   # FFmpeg 9.1 源码归档备份（.tar.gz，tracked）
 │   ├── buildconf.txt             # 60 个实测 configure 开关
 │   ├── checksum.txt              # 原始 ffmpeg.exe SHA-256
 │   ├── version.txt               # 实测 ffmpeg -version 输出
@@ -57,10 +58,10 @@ npm run build   # 产物：源码\dist\Flawless Screen Capture-Al_16606.exe
 |---|---|
 | `Flawless-Screen-Capture-Al_16606.exe` | Windows x64 便携主程序，106,017,704 字节；SHA-256 `3be4915d…c30422`。GitHub 上传会把空格规范为连字符，本 Release 资产即用此名；本地 `npm run build` 产物仍为带空格文件名 |
 | `ffmpeg-9.1.exe`（可选） | gyan.dev FFmpeg 9.1 essentials 原始二进制，110,590,976 字节；SHA-256 `ed8f66…bc07` |
-| `ffmpeg-9.1-source.tar.xz` | **GPLv3 必需**：FFmpeg 9.1 完整源码 + `GYAN_BUILD_INFO/` + `licenses/`，12,138,280 字节；SHA-256 `28ab9a…94c4` |
+| `ffmpeg-9.1-source.tar.xz` | **GPLv3 必需**：FFmpeg 9.1 完整源码 + `GYAN_BUILD_INFO/` + `licenses/`，12,136,672 字节；SHA-256 `02530d…7d67` |
 | `SHA256SUMS.txt` | 上列全部附件的 SHA-256 |
 
-`releases/SHA256SUMS.txt` 与 `releases/RELEASE_NOTES.md` 可随仓库跟踪；EXE、FFmpeg 源码 tar.xz 等由 `.gitignore` 排除。运行 `publish-release.bat` 可按提示一键 push、打 tag 并通过 `gh` 上传附件。
+`releases/SHA256SUMS.txt` 与 `releases/RELEASE_NOTES.md` 可随仓库跟踪；EXE、FFmpeg 源码 tar.xz 等由 `.gitignore` 排除。仓库 `ffmpeg/source/` 的 `.tar.gz` 是 FFmpeg 源码的 Git 内备份（不含构建信息与许可副本），与 Release 附件中的源码部分等价。运行 `publish-release.bat` 可按提示一键 push、打 tag 并通过 `gh` 上传附件。
 
 ## 许可（务必阅读）
 

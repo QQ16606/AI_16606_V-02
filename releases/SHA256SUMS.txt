@@ -6,4 +6,6 @@
 3be4915daad8bdd6687c20b5450fbc3ca637120d45b941154d03a68544c30422  Flawless-Screen-Capture-Al_16606.exe
 ed8f66cb877087a96f5bbb40a2944f0e764f2ad8870d5cb647360d912e62bc07  ffmpeg-9.1.exe
 # FFmpeg 9.1 corresponding source (Release primary asset: FFmpeg source + GYAN_BUILD_INFO/)
-28ab9a680e68cecf46af5f1591ae782daf680b900bb044e6f5abad3f90f794c4  ffmpeg-9.1-source.tar.xz
+02530d38a717ba27ddaa848c1314e4f8055a3cfdb264781d7e76bf24da7b7d67  ffmpeg-9.1-source.tar.xz
+# FFmpeg 9.1 source archive backup tracked in Git (equivalent FFmpeg source tree, without GYAN_BUILD_INFO/license copies)
+0d780687e57a378003b8c32fadfc03ebfe4d42752dded2ee50115c1bb7242c80  ../ffmpeg/source/ffmpeg-9.1-src-74e4393595.tar.gz

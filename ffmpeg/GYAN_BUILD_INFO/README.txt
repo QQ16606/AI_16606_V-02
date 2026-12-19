@@ -38,8 +38,12 @@ gyan.dev 官方包 README.txt 声明的源码位置：
 
 即 FFmpeg 9.1 release 树（提交说明 doc/APIchanges: add 9.1 cut line）。
 官方发布源码 tarball：https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz
-Release 附件 ffmpeg-9.1-source.tar.xz 将同一官方 FFmpeg 9.1 源码树与本目录
-GYAN_BUILD_INFO、licenses 许可资料一起打包，并已与官方 tarball 解压内容逐文件核对。
+本仓库 ffmpeg/source/ffmpeg-9.1-src-74e4393595.tar.gz 为同版本源码树备份，
+不含本目录 GYAN_BUILD_INFO 或 licenses 许可副本；Release 附件
+ffmpeg-9.1-source.tar.xz 则把 FFmpeg 9.1 源码与本目录 GYAN_BUILD_INFO、
+licenses 许可资料一起打包，并已与官方 tarball 解压内容逐文件核对。
+
+两份归档的 FFmpeg 源码部分是同一官方源码树，均已与官方 tarball 解压内容核对。
 
 
 三、构建与安装信息
