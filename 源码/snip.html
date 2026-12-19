@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title></title>
+<style>
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; }
+  body { user-select: none; -webkit-user-select: none; }
+  #area { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; cursor: crosshair; }
+</style>
+</head>
+<body>
+<canvas id="area"></canvas>
+<script>
+(function () {
+  // 与 高性能录屏6.6.exe 的 AreaSelector 一致：
+  // 半透明暗层直接盖在实时桌面上；按住拖动时把选区清成透明，只画 2px #00E676 绿框。
+  // 松手：宽高各向下凑成偶数；宽和高都至少 20px 才截图，否则直接关闭不保存。
+  const api = window.electronAPI;
+  const canvas = document.getElementById('area');
+  const ctx = canvas.getContext('2d', { alpha: true });
+  const DIM = 'rgba(0, 0, 0, ' + (120 / 255) + ')';
+  const GREEN = '#00E676';
+  let dpr = 1;
+  let viewW = 0;
+  let viewH = 0;
+  let start = null;
+  let cur = null;
+  let selecting = false;
+  let done = false;
+
+  function resize() {
+    dpr = window.devicePixelRatio || 1;
+    viewW = window.innerWidth;
+    viewH = window.innerHeight;
+    canvas.width = Math.max(1, Math.round(viewW * dpr));
+    canvas.height = Math.max(1, Math.round(viewH * dpr));
+    paint();
+  }
+
+  function evenSize(delta) {
+    // Qt: QRect(p1,p2).width() 含两端，width//2*2 向下凑成偶数。
+    return Math.floor((Math.abs(Math.round(delta)) + 1) / 2) * 2;
+  }
+
+  function currentRect() {
+    if (start === null || cur === null) return null;
+    return {
+      x: Math.min(start.x, cur.x),
+      y: Math.min(start.y, cur.y),
+      w: evenSize(cur.x - start.x),
+      h: evenSize(cur.y - start.y)
+    };
+  }
+
+  function paint() {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, viewW, viewH);
+    ctx.fillStyle = DIM;
+    ctx.fillRect(0, 0, viewW, viewH);
+    if (!selecting) return;
+    const r = currentRect();
+    if (!r || r.w <= 0 || r.h <= 0) return;
+    // 清除选区 => Electron 透明窗口把下面的实时桌面原亮度透出来。
+    ctx.clearRect(r.x, r.y, r.w, r.h);
+    ctx.strokeStyle = GREEN;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(r.x + 1, r.y + 1, Math.max(0, r.w - 2), Math.max(0, r.h - 2));
+  }
+
+  function cancel() {
+    if (done) return;
+    done = true;
+    try { api.snipCancel(); } catch (e) {}
+  }
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { e.preventDefault(); cancel(); }
+  });
+  window.addEventListener('contextmenu', function (e) { e.preventDefault(); cancel(); });
+  window.addEventListener('resize', resize);
+
+  canvas.addEventListener('mousedown', function (e) {
+    if (done || e.button !== 0) return;
+    e.preventDefault();
+    start = { x: Math.round(e.clientX), y: Math.round(e.clientY) };
+    cur = { x: start.x, y: start.y };
+    selecting = true;
+    paint();
+  });
+  window.addEventListener('mousemove', function (e) {
+    if (!selecting || done) return;
+    cur = { x: Math.round(e.clientX), y: Math.round(e.clientY) };
+    paint();
+  });
+  window.addEventListener('mouseup', function (e) {
+    if (!selecting || done || e.button !== 0) return;
+    selecting = false;
+    cur = { x: Math.round(e.clientX), y: Math.round(e.clientY) };
+    const r = currentRect();
+    done = true;
+    // 6.6: 过小选区关闭选择层但不回调截图。主进程会在销毁选区层后重新抓屏。
+    if (r && r.w >= 20 && r.h >= 20) {
+      try { api.snipConfirm(r); } catch (err) {}
+    } else {
+      try { api.snipCancel(); } catch (err) {}
+    }
+  });
+
+  resize();
+})();
+</script>
+</body>
+</html>
