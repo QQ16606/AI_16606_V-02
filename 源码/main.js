@@ -23,6 +23,24 @@ const path = require('path');
 const fs = require('fs');
 const { spawn, spawnSync } = require('child_process');
 
+// Windows 窗口采集兼容性（Electron 35 / Chromium 134）：
+//   desktopCapturer 能枚举出窗口，但默认的 WGC 窗口采集器在当前 Windows 11
+//   环境里对绝大多数外部窗口返回 "Source is not capturable"，渲染端
+//   getDisplayMedia 因此直接抛 NotReadableError: Could not start video source，
+//   只有 Electron 自己的窗口能录。Chromium 的 WGC 窗口采集是独立特性，
+//   在这里只关闭 AllowWgcWindowCapturer，改用成熟的 GDI 窗口采集回退；
+//   屏幕采集、缩略图、音频环回和应用其它功能均不受影响。
+//   必须在 app ready 之前调用；同时保留外部已经传入的 disable-features。
+(() => {
+  const feature = 'AllowWgcWindowCapturer';
+  const existing = String(app.commandLine.getSwitchValue('disable-features') || '');
+  const disabled = existing.split(',').map((item) => item.trim()).filter(Boolean);
+  if (!disabled.some((item) => item.toLowerCase() === feature.toLowerCase())) {
+    disabled.push(feature);
+    app.commandLine.appendSwitch('disable-features', disabled.join(','));
+  }
+})();
+
 // ============================================================
 // v4.0 铁律(踩过的坑,别再改回去)
 //   1) 采集侧参数是画质命根子: -f h264 -r <fps> -use_wallclock_as_timestamps 1
@@ -488,28 +506,46 @@ function setupDisplayMedia() {
       const sources = await desktopCapturer.getSources({
         types: ['screen', 'window'],
         thumbnailSize: { width: 320, height: 180 },
-        fetchWindowIcons: false
+        fetchWindowIcons: true
       });
       currentSources = sources;
       const list = sources.map(s => ({
         id: s.id,
         name: s.name,
-        thumb: s.thumbnail.toDataURL ? s.thumbnail.toDataURL() : ''
+        kind: String(s.id || '').startsWith('screen:') ? 'screen' : 'window',
+        thumb: s.thumbnail && !s.thumbnail.isEmpty() && s.thumbnail.toDataURL ? s.thumbnail.toDataURL() : '',
+        icon: s.appIcon && !s.appIcon.isEmpty() && s.appIcon.toDataURL ? s.appIcon.toDataURL() : ''
       }));
       openPicker(list, (sourceId) => {
+        // 关闭选择窗口 / 无有效选择表示取消，不能偷偷回退成录整屏。
+        if (!sourceId) {
+          currentSources = [];
+          finish(null);
+          return;
+        }
         const chosen = sources.find(s => s.id === sourceId);
-        const video = chosen || sources.find(s => s.id.startsWith('screen')) || sources[0];
-        if (video) finish({ video, audio: 'loopback' });
-        else finish({});
+        if (!chosen) {
+          currentSources = [];
+          finish(null);
+          return;
+        }
+        currentSources = [];
+        const grant = { video: chosen };
+        // 仅在渲染端请求了音频时授予系统声音环回；关闭系统声音时不要强行带音轨。
+        if (request.audioRequested) grant.audio = 'loopback';
+        finish(grant);
       });
     } catch (e) {
       try {
         const sources = await desktopCapturer.getSources({ types: ['screen'] });
         currentSources = sources;
-        if (sources[0]) finish({ video: sources[0], audio: 'loopback' });
-        else finish({});
+        if (sources[0]) {
+          const grant = { video: sources[0] };
+          if (request.audioRequested) grant.audio = 'loopback';
+          finish(grant);
+        } else finish(null);
       } catch (e2) {
-        finish({});
+        finish(null);
       }
     }
   });
@@ -520,9 +556,11 @@ function openPicker(list, cb) {
   if (pickerWindow) { try { pickerWindow.close(); } catch (e) {} }
 
   pickerWindow = new BrowserWindow({
-    width: 780,
-    height: 540,
-    resizable: false,
+    width: 860,
+    height: 640,
+    minWidth: 680,
+    minHeight: 480,
+    resizable: true,
     autoHideMenuBar: true,
     title: '选择要录制的内容',
     icon: path.join(__dirname, 'build_icon.ico'),
@@ -596,7 +634,9 @@ ipcMain.on('window-set-brand-visible', (event, visible) => {
 ipcMain.handle('get-sources', () => currentSources.map(s => ({
   id: s.id,
   name: s.name,
-  thumb: s.thumbnail && s.thumbnail.toDataURL ? s.thumbnail.toDataURL() : ''
+  kind: String(s.id || '').startsWith('screen:') ? 'screen' : 'window',
+  thumb: s.thumbnail && !s.thumbnail.isEmpty() && s.thumbnail.toDataURL ? s.thumbnail.toDataURL() : '',
+  icon: s.appIcon && !s.appIcon.isEmpty() && s.appIcon.toDataURL ? s.appIcon.toDataURL() : ''
 })));
 
 ipcMain.on('source-selected', (event, sourceId) => {
@@ -605,6 +645,7 @@ ipcMain.on('source-selected', (event, sourceId) => {
     pendingSourceCallback = null;
     c(sourceId);
   }
+  if (currentSources.length) currentSources = [];
   if (pickerWindow) { try { pickerWindow.close(); } catch (e) {} }
 });
 

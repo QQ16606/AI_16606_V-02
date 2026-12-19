@@ -1,7 +1,7 @@
 {
   "name": "prostream-recorder",
   "version": "5.0.0",
-  "description": "ProStream 工业级实时录制系统 - WebCodecs + ffmpeg 单文件直写",
+  "description": "Flawless Screen Capture-Al_16606",
   "author": "ZCQ_12088016606",
   "license": "GPL-3.0-or-later",
   "main": "main.js",
@@ -11,7 +11,7 @@
   },
   "build": {
     "appId": "com.prostream.recorder.v40",
-    "productName": "ProStream Recorder",
+    "productName": "Flawless Screen Capture-Al_16606",
     "electronDist": "node_modules/electron/dist",
     "files": [
       "main.js",
@@ -41,7 +41,7 @@
       ]
     },
     "portable": {
-      "artifactName": "AI_16606.exe"
+      "artifactName": "Flawless Screen Capture-Al_16606.exe"
     }
   },
   "devDependencies": {

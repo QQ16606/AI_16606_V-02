@@ -1212,7 +1212,14 @@ class ProRecorder {
             console.error(err);
             this.diag('START_ERROR ' + err.message);
             await this.cleanup(false);
-            this.dom.status.innerHTML = `<span style="color:var(--danger)">错误: ${err.message}</span>`;
+            if (err && (err.name === 'NotAllowedError' || err.name === 'AbortError')) {
+                this.dom.status.innerText = "已取消选择录制源";
+            } else if (err && err.name === 'NotReadableError') {
+                this.dom.status.innerText = "该窗口暂时无法采集，请恢复窗口后重试，或改选整个屏幕";
+                this.diag('START_NOT_READABLE ' + err.message);
+            } else {
+                this.dom.status.innerHTML = `<span style="color:var(--danger)">错误: ${err.message}</span>`;
+            }
         }
     }
 

@@ -1,105 +1,78 @@
-# ProStream Recorder（AI_16606）
+# Flawless Screen Capture-Al_16606
 
-基于 Electron 的 Windows 桌面录屏工具：渲染进程用 WebCodecs / MediaRecorder 采集编码，主进程用 ffmpeg 单文件边收边封装，内存占用恒定，不受浏览器原生文件 API 的 4GiB 上限影响。
-
-另含一套光标运镜引擎 `focus-rig`：录制时旁路采集鼠标轨迹，录制结束后自动生成鼠标放大/取景版本，原始录像保留不覆盖。
-
-- 许可证：**GPL-3.0-or-later**，见 [LICENSE](LICENSE)、[NOTICE](NOTICE)、[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
-- 版本：5.0.0
-- 平台：Windows 10/11 x64
+原名 ProStream Recorder / AI_16606。基于 Electron 的 Windows x64 桌面录屏工具：WebCodecs / MediaRecorder 采集编码，内置 FFmpeg 封装，另含 `focus-rig` 光标运镜引擎。v5.0.0 为把产品/进程名改为 **Flawless Screen Capture-Al_16606** 并完成全部窗口录制兼容优化的开源版本。
 
 ## 功能
 
-- 视频编码：AV1 / VP9 / H.264 / VP8
-- 分辨率：4K / 2K / 1080p / 720p
-- 帧率：240 / 120 / 60 / 30 FPS
-- 容器：WebM（推荐）、MP4（实验性）
-- 音频：系统声音环回采集，增益调节 + BBEE 增强，48kHz
-- 光标运镜：W 键或点击位置触发放大，录完自动出片，原片保留
-- 录制源选择、顶部字幕、按日期分文件的诊断日志
-
-## 下载二进制
-
-本源码仓库不提交二进制。Windows x64 便携版单文件 `AI_16606.exe`（已内置 ffmpeg）统一在 **Releases** 页面发布：
-
-1. 打开本仓库的 Releases 页面，下载最新版本的 `AI_16606.exe`；
-2. 双击运行，无需安装。若 SmartScreen 提示未知发布者，选择「更多信息 → 仍要运行」；
-3. Releases 附件同时提供 `AI_16606.exe.sha256`，可用 PowerShell 核对：
-
-```powershell
-Get-FileHash .\AI_16606.exe -Algorithm SHA256
-```
-
-## 从源码构建
-
-### 环境
-
-- Windows 10/11 x64
-- Node.js 20 及以上
-- 能访问 npm registry
-
-### 准备 ffmpeg
-
-本仓库**不包含** `ffmpeg.exe`（体积过大，且涉及独立的 FFmpeg 许可证）。构建前把 Windows 静态版 `ffmpeg.exe` 放到 `源码/ffmpeg.exe`：
-
-- <https://www.gyan.dev/ffmpeg/builds/>（下载 essentials build，取 `bin/ffmpeg.exe`）
-- 或 <https://ffmpeg.org/download.html>
-
-### 构建
-
-```powershell
-cd 源码
-npm install
-npm start       # 本地开发运行
-npm run build   # 打包 Windows x64 便携版，产物在 源码/dist/AI_16606.exe
-```
-
-打包使用 `build_icon.ico` 作为应用图标。若 Windows 上 electron-builder 解包 winCodeSign 报符号链接错误，可开启 Windows 开发者模式或以管理员终端重试；仅本地取景/录制调试可直接 `npm start`。
+- 视频编码 AV1 / VP9 / H.264 / VP8；分辨率 4K / 2K / 1080p / 720p；帧率最高 240 FPS
+- 容器 WebM（推荐）与 MP4（实验性）；系统声音环回、增益 / BBEE / Limiter
+- **整屏和全部窗口录制**：Electron 35 默认 WGC 窗口采集对多数外部窗口报 `Source is not capturable` / `NotReadableError`；项目改用 GDI 窗口采集回退，并验证枚举到的全部窗口可采集
+- 选择器按「屏幕 / 全部窗口」分组，支持标题搜索、应用图标/占位图、键盘选择、窗口缩放
+- 光标运镜：录制时旁路采集鼠标轨迹，录完自动生成放大/取景版，原片保留不覆盖
 
 ## 目录结构
 
-```
+```text
 .
-├── LICENSE                      # GPL-3.0 全文
-├── NOTICE                       # 版权声明与闭源分发声明
-├── README.md
-├── THIRD_PARTY_NOTICES.md       # 第三方组件与许可证说明（含 FFmpeg GPL 判定）
-└── 源码/                        # 二进制 AI_16606.exe 不入库，见 Releases
-    ├── main.js                  # 主进程：窗口、IPC、ffmpeg 会话、收尾与封装
-    ├── preload.js               # 渲染进程白名单 API
-    ├── index.html               # 界面 + 录制引擎（采集、编码、音频处理）
-    ├── picker.html              # 录制源选择窗口
-    ├── thispc.ico               # 窗口/选择器图标
-    ├── build_icon.ico           # 应用/进程图标
-    ├── package.json             # 运行与打包配置
-    ├── package-lock.json
-    ├── package.build.json
-    └── focus-rig/               # 光标运镜引擎
-        ├── index.js             #   门面：采集会话、任务去重、关闭/退出、恢复
-        ├── config.js            #   冻结参数
-        ├── paths.js             #   产物/状态文件命名
-        ├── capture/             #   旁路采集器与轨迹读取（camtrace v2）
-        ├── analysis/            #   运动场 / 动作证据 / 镜头调度
-        ├── camera/              #   相机模型与 ffmpeg 表达式编译
-        ├── render/              #   媒体探测与出片执行
-        └── export/              #   出片事务、校验、恢复
+├── README.md                     # 本说明
+├── LICENSE                       # GPLv3 全文
+├── NOTICE.md                     # 第三方组件与许可总览
+├── COMMERCIAL.md                 # GPLv3 + 商业授权双许可说明
+├── publish-release.bat           # 交互式一键 GitHub 发布脚本
+├── 源码/                         # Electron 应用源码、package.json / lock
+├── ffmpeg/                       # FFmpeg 合规资料（针对本次 essentials 构建）
+│   ├── FFMPEG-SOURCE.md          # 实际构建、哈希、对应源码、静态库与许可
+│   ├── GYAN_BUILD_INFO/          # 实测 configure/version、库版本、参考脚本
+│   ├── licenses/                 # GPL/LGPL 全文、FFmpeg LICENSE / CREDITS、库清单
+│   ├── buildconf.txt             # 60 个实测 configure 开关
+│   ├── checksum.txt              # 原始 ffmpeg.exe SHA-256
+│   ├── version.txt               # 实测 ffmpeg -version 输出
+│   └── README.txt                # gyan 官方包 README 原件
+└── releases/                     # 本地 Release 附件（二进制被 Git 忽略）
+    ├── RELEASE_NOTES.md          # 发布说明（tracked）
+    ├── SHA256SUMS.txt            # 全部二进制/源码附件哈希（tracked）
+    ├── Flawless-Screen-Capture-Al_16606.exe
+    ├── ffmpeg-9.1.exe            # 可选：单独调用 FFmpeg 9.1 essentials
+    └── ffmpeg-9.1-source.tar.xz  # 必需：FFmpeg 源码 + GYAN_BUILD_INFO
 ```
 
-## 已知限制
+## 构建
 
-- 仅支持 Windows（打包目标为 Windows x64 便携版）。
-- MP4 容器标注为实验性，日常建议 WebM。
-- 120/240 FPS 与 4K 依赖显卡硬件编码能力。
-- 光标运镜为后期重编码（libx264），长素材出片需要相应时间；磁盘不足或长时间无进度会主动终止并保留可播放片段。
+环境：Windows 10/11 x64、Node.js 20+、npm registry 可达。
 
-## 开源协议
+```powershell
+cd 源码
+npm ci
+npm start       # 本地运行
+npm run build   # 产物：源码\dist\Flawless Screen Capture-Al_16606.exe
+```
 
-本项目严格遵循 **GPL-3.0-or-later** 协议开源。
+源码仓库不提交二进制。构建前把 gyan.dev 的 **FFmpeg 9.1 release essentials** 放到 `源码/ffmpeg.exe`；本发布版本的原始 FFmpeg SHA-256 为 `ed8f66cb877087a96f5bbb40a2944f0e764f2ad8870d5cb647360d912e62bc07`。详细参数、为什么保留 `GYAN_BUILD_INFO`、许可证边界见 [`ffmpeg/FFMPEG-SOURCE.md`](ffmpeg/FFMPEG-SOURCE.md)。
 
-你可以自由下载、修改和分发本项目的代码，但**任何基于本项目的衍生作品（包括修改后的版本）在分发时，必须同样以 GPL-3.0-or-later 开源并保留原作者版权声明**。严禁将本项目代码用于闭源商业倒卖。
+## 下载与 Releases
 
-- 任何复制、修改、分发本项目代码或衍生作品的行为，必须按 GPL-3.0-or-later 提供完整对应源码，并保留原作者版权与许可证声明；
-- 以闭源方式分发本项目代码或衍生作品，属于违反本许可证的侵权行为；
-- 需要闭源商业使用，必须另行取得版权持有人的书面授权。
+预编译程序、可选的独立 FFmpeg 程序、FFmpeg 对应源码包和校验清单通过 **GitHub Releases** 发布，不进入 Git 历史：
 
-本项目每个源码文件头部均带 `SPDX-License-Identifier: GPL-3.0-or-later` 与版权行；版权归属见 [NOTICE](NOTICE)。完整协议文本见 [LICENSE](LICENSE)。第三方组件（Electron、electron-builder、FFmpeg 等）的许可证与分发注意事项见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+| Release 附件 | 说明 |
+|---|---|
+| `Flawless-Screen-Capture-Al_16606.exe` | Windows x64 便携主程序，106,017,704 字节；SHA-256 `3be4915d…c30422`。GitHub 上传会把空格规范为连字符，本 Release 资产即用此名；本地 `npm run build` 产物仍为带空格文件名 |
+| `ffmpeg-9.1.exe`（可选） | gyan.dev FFmpeg 9.1 essentials 原始二进制，110,590,976 字节；SHA-256 `ed8f66…bc07` |
+| `ffmpeg-9.1-source.tar.xz` | **GPLv3 必需**：FFmpeg 9.1 完整源码 + `GYAN_BUILD_INFO/` + `licenses/`，12,138,280 字节；SHA-256 `28ab9a…94c4` |
+| `SHA256SUMS.txt` | 上列全部附件的 SHA-256 |
+
+`releases/SHA256SUMS.txt` 与 `releases/RELEASE_NOTES.md` 可随仓库跟踪；EXE、FFmpeg 源码 tar.xz 等由 `.gitignore` 排除。运行 `publish-release.bat` 可按提示一键 push、打 tag 并通过 `gh` 上传附件。
+
+## 许可（务必阅读）
+
+- 项目自有源码默认 **GPL-3.0-or-later**：允许商业使用与收费，但对外分发程序/衍生作品必须按 GPLv3 提供完整对应源码、保留版权和许可，不能闭源分发。
+- 如需闭源商业授权，须另行取得版权持有人的书面许可，详见 [`COMMERCIAL.md`](COMMERCIAL.md)。该商业授权不覆盖任何第三方组件。
+- **内置 FFmpeg 及其静态库**是第三方组件，按各自原始许可证授权；本具体 gyan 9.1 essentials 构建为 **GPL-3.0-or-later**，不适用本项目双许可。对应源码、官方包/二进制哈希、实际 configure、外部库版本和许可全文见 [`ffmpeg/FFMPEG-SOURCE.md`](ffmpeg/FFMPEG-SOURCE.md) 与 [`ffmpeg/GYAN_BUILD_INFO/`](ffmpeg/GYAN_BUILD_INFO/)。
+- Electron / electron-builder / Chromium / npm 依赖的许可见 [`NOTICE.md`](NOTICE.md) 及各包自带 LICENSE。
+
+## 发布合规要点
+
+1. **只上传 EXE 不够**：同一 Release 必须同时包含 `ffmpeg-9.1-source.tar.xz`；推荐也附带独立 `ffmpeg-9.1.exe` 与 `SHA256SUMS.txt`。
+2. 发布前确认 `ffmpeg/checksum.txt`、`ffmpeg/version.txt`、实际二进制与源码归档哈希互相一致；若更换 FFmpeg 版本/构建/库，必须同步更新所有声明、版本、哈希与附件。
+3. gyan.dev 的 GPLv3 静态构建还链接 libx264、libx265、libxvid、libvidstab、librubberband、AviSynth+ 等独立项目；FFmpeg 主源码包不等于这些库的源码合集。公开分发预编译二进制时，应取得并向下载者提供这些库对应的源码/构建材料，或自行从源码构建并发布完整对应材料。详见 `ffmpeg/licenses/FFmpeg-EXTERNAL-LIBRARIES.md`。
+
+本仓库是工程合规资料，不构成法律意见。

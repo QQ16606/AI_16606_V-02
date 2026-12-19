@@ -1,0 +1,35 @@
+# 静态链接进 ffmpeg 9.1-essentials_build 的主要第三方编码库
+# 版本取自 gyan.dev 官方 9.1 essentials 包的 README.txt
+# （release-essentials external libraries' versions，见同目录 external-libraries.txt）。
+# 许可提示来自各项目官方许可证；具体以所链接版本为准。
+#
+# 格式：库名 | 构建版本 | 许可提示 | 源码地址
+
+## 一、GPL 家族库（与 FFmpeg 静态合并后整体按 GPL-3.0-or-later 分发）
+avisynth+      | v3.7.6-82-gb5ec8855          | GPL（见上游 LICENSE） | https://github.com/AviSynth/AviSynthPlus
+libx264        | 0.165.3223                   | GPL-2.0-or-later / 商业许可 | https://code.videolan.org/videolan/x264
+libx265        | 4.3-107-g0aa41217            | GPL-2.0-or-later / 商业许可 | https://bitbucket.org/multicoreware/x265_git
+libxvid        | xvidcore 1.3.7-5             | GPL-2.0-or-later | https://labs.xvid.com/
+libvidstab     | vid.stab v1.1.0-291-ge2445c4 | GPL-2.0-or-later | https://github.com/georgmartius/vid.stab
+librubberband  | v4.0.0-2-ge4296ac            | GPL-2.0-or-later / 商业许可 | https://github.com/breakfastquay/rubberband
+
+## 二、其它外部库（节选；完整版本清单见 external-libraries.txt）
+# 下列项目主要采用 LGPL / MPL / BSD / MIT / ISC / zlib / Apache 类许可，
+# 仍需遵守各自 LICENSE，不能因为 FFmpeg 整体是 GPLv3 而忽略。
+libaom        | v3.15.3-196-ge0425ecc02     | BSD-2-Clause 类 + 专利条款 | https://aomedia.googlesource.com/aom/
+cairo         | 1.18.6-9-g07adef44b          | LGPL-2.1-only 或 MPL-1.1 | https://gitlab.freedesktop.org/cairo/cairo
+libass        | 0.17.5-25-g21b5a54           | ISC | https://github.com/libass/libass
+libvmaf       | v3.2.1-71-ga6ed0f1           | BSD-3-Clause 类 | https://github.com/Netflix/vmaf
+libvpx        | v1.17.0-100-ge019cffb8       | BSD-3-Clause | https://github.com/webmproject/libvpx
+libwebp       | v1.6.0-398-g7c382bd          | BSD-3-Clause | https://github.com/webmproject/libwebp
+libopus       | v1.6.1-101-g0145a624         | BSD-3-Clause | https://github.com/xiph/opus
+lame          | 4.0-1                        | LGPL（见上游） | https://github.com/lameproject/lame
+openjpeg2     | 2.5.4-2                      | BSD-2-Clause | https://github.com/uclouvain/openjpeg
+zimg          | release-3.0.6-253-g67e0603   | 宽松许可（见上游） | https://github.com/sekrit-twc/zimg
+
+# 说明：
+# - 这些库被静态编译进 ffmpeg.exe。其源码不在 FFmpeg 主源码树内，需从各自项目获取。
+# - 表中版本后缀 -g<commit> / -<数字>-g<commit> 可用于定位上游提交；未带 g 后缀的按版本标签。
+# - FFmpeg 整体因 --enable-gpl --enable-version3 而按 GPL-3.0-or-later 分发。
+# - 更完整的用途、许可提示和基础依赖见 ../licenses/FFmpeg-EXTERNAL-LIBRARIES.md。
+# - 本文件是工程清单，不构成法律意见。

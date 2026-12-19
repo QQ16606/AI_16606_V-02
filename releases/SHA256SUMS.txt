@@ -1,0 +1,9 @@
+# SHA-256 checksums - Flawless Screen Capture-Al_16606 v5.0.0
+# Generated: 2026-12-19
+# Verify on Windows PowerShell: Get-FileHash <file> -Algorithm SHA256
+# Verify on Git Bash / Linux (run from repository root or releases/): sha256sum -c releases/SHA256SUMS.txt
+
+3be4915daad8bdd6687c20b5450fbc3ca637120d45b941154d03a68544c30422  Flawless-Screen-Capture-Al_16606.exe
+ed8f66cb877087a96f5bbb40a2944f0e764f2ad8870d5cb647360d912e62bc07  ffmpeg-9.1.exe
+# FFmpeg 9.1 corresponding source (Release primary asset: FFmpeg source + GYAN_BUILD_INFO/)
+28ab9a680e68cecf46af5f1591ae782daf680b900bb044e6f5abad3f90f794c4  ffmpeg-9.1-source.tar.xz
